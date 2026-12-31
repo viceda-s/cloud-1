@@ -1,0 +1,12 @@
+- name: Install Docker and the Compose plugin
+  ansible.builtin.apt:
+    name: [docker.io, docker-compose-v2]
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+
+- name: Start Docker now and on every boot
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true

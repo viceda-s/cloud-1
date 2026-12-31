@@ -1,0 +1,9 @@
+# sslip.io resolves 203-0-113-10.sslip.io to 203.0.113.10, so each server gets a name without any DNS setup.
+domain: "{{ (ansible_host | default(inventory_hostname)) | replace('.', '-') }}.sslip.io"
+wp_title: Cloud-1
+wp_admin_user: webmaster
+wp_admin_email: "webmaster@{{ domain }}"
+# Empty: trusted Let's Encrypt certificate.
+# "acme_ca https://acme-staging-v02.api.letsencrypt.org/directory": untrusted, for repeated tests.
+# "local_certs": self-signed, for a server without a public address.
+caddy_global_option: ""

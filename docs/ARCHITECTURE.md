@@ -42,7 +42,9 @@ in the URL, redirects HTTP to HTTPS and obtains the certificates.
 | Passwords generated on the server, once | Nothing secret in the repository or on a laptop, and each server has its own |
 | Named volumes | Containers can be recreated and the server rebooted without losing the database or the uploads |
 | `sslip.io` names by default | A new server gets a working host name, and therefore HTTPS, without DNS setup |
-| `t3.small` | 2 GB of RAM for four containers, and AWS lists it as free tier eligible |
+| `t3.small` | The stack uses about 450 MB at rest, so 1 GB would leave little room for traffic and image uploads. AWS lists it as free tier eligible |
+| Apache images for WordPress and phpMyAdmin | One service per container. The several `apache2` processes inside are workers of that one service |
+| `wpcli` container that runs once | It completes the WordPress installation, so nobody has to go through the setup wizard |
 
 ## Terminology
 

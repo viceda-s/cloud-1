@@ -1,0 +1,19 @@
+- name: Install ufw
+  ansible.builtin.apt:
+    name: ufw
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300 # a new server may still be running its own updates
+
+- name: Allow SSH, HTTP and HTTPS
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: ["22", "80", "443"]
+
+- name: Block every other incoming port
+  community.general.ufw:
+    state: enabled
+    direction: incoming
+    policy: deny

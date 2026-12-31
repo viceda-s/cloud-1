@@ -1,0 +1,13 @@
+{% if caddy_global_option %}
+{
+	{{ caddy_global_option }}
+}
+
+{% endif %}
+{{ domain }} {
+	reverse_proxy wordpress:80
+}
+
+pma.{{ domain }} {
+	reverse_proxy phpmyadmin:80
+}

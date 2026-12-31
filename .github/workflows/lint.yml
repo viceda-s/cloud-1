@@ -43,10 +43,10 @@ jobs:
       - name: Lint the playbook
         run: |
           if [ ! -d ansible ]; then echo "Nothing to check yet."; exit 0; fi
-          pipx install --include-deps ansible-lint
+          pipx install ansible-lint
           cd ansible
-          ansible-galaxy collection install -r requirements.yml
-          ansible-lint playbook.yml
+          # The project directory is where it looks for requirements.yml.
+          ansible-lint --project-dir . playbook.yml
       - name: Validate docker-compose.yml
         run: |
           file=ansible/roles/wordpress/files/docker-compose.yml

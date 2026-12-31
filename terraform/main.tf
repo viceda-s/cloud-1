@@ -70,6 +70,8 @@ resource "aws_instance" "cloud1" {
   key_name               = aws_key_pair.cloud1.key_name
   vpc_security_group_ids = [aws_security_group.cloud1.id]
 
+  associate_public_ip_address = true # visitors reach the site directly
+
   # The t3 default is "unlimited", which bills CPU bursts on top of the instance.
   credit_specification {
     cpu_credits = "standard"

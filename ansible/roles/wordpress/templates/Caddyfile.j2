@@ -1,13 +1,13 @@
-{% if caddy_global_option %}
+{% if wordpress_caddy_option %}
 {
-	{{ caddy_global_option }}
+	{{ wordpress_caddy_option }}
 }
 
 {% endif %}
-{{ domain }} {
+{{ wordpress_domain }} {
 	reverse_proxy wordpress:80
 }
 
-pma.{{ domain }} {
+pma.{{ wordpress_domain }} {
 	reverse_proxy phpmyadmin:80
 }

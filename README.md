@@ -63,7 +63,7 @@ Point a name such as `example.duckdns.org` to the server, then write it in
 `ansible/host_vars/<server-ip>.yml` and run the playbook again:
 
 ```yaml
-domain: example.duckdns.org
+wordpress_domain: example.duckdns.org
 ```
 
 ### Another provider, or a local virtual machine
@@ -73,7 +73,7 @@ with the addresses of any Ubuntu 22.04 servers. If they have no public address, 
 self-signed certificates:
 
 ```bash
-ansible-playbook playbook.yml -e caddy_global_option=local_certs
+ansible-playbook playbook.yml -e wordpress_caddy_option=local_certs
 CURL_OPTS=-k ./check.sh <server-ip>
 ```
 

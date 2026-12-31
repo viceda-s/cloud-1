@@ -2,7 +2,7 @@
   ansible.builtin.file:
     path: /opt/cloud1
     state: directory
-    mode: "0755" # the passwords are protected by the mode of .env
+    mode: "0750"
 
 - name: Generate the passwords on the first deployment only
   ansible.builtin.template:
@@ -16,13 +16,13 @@
   ansible.builtin.copy:
     src: docker-compose.yml
     dest: /opt/cloud1/docker-compose.yml
-    mode: "0644"
+    mode: "0640"
 
 - name: Write the Caddyfile
   ansible.builtin.template:
     src: Caddyfile.j2
     dest: /opt/cloud1/Caddyfile
-    mode: "0644"
+    mode: "0640"
   notify: Restart caddy
 
 - name: Start the containers and wait until they are healthy
@@ -38,9 +38,9 @@
     cleanup: true
     tty: false
     env:
-      SITE_URL: "https://{{ domain }}"
-      WP_TITLE: "{{ wp_title }}"
-      WP_ADMIN_USER: "{{ wp_admin_user }}"
-      WP_ADMIN_EMAIL: "{{ wp_admin_email }}"
-  register: wpcli
-  changed_when: "'installed successfully' in wpcli.stdout or 'Updated' in wpcli.stdout"
+      SITE_URL: "https://{{ wordpress_domain }}"
+      WP_TITLE: "{{ wordpress_title }}"
+      WP_ADMIN_USER: "{{ wordpress_admin_user }}"
+      WP_ADMIN_EMAIL: "{{ wordpress_admin_email }}"
+  register: wordpress_cli
+  changed_when: "'installed successfully' in wordpress_cli.stdout or 'Updated' in wordpress_cli.stdout"

@@ -1,0 +1,5 @@
+# GitHub requests a review from the owners when a pull request is opened, and the
+# branch ruleset requires one approval. Both members own everything, so each one
+# reviews the other's work and can explain the whole project at the defence.
+
+*               @viceda-s @alex-henriques

@@ -1,0 +1,43 @@
+name: Bug report
+description: A deployment, container or server that does not behave as expected
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Where it breaks
+      description: Best guess. Narrows down who picks it up.
+      options:
+        - AWS / Terraform
+        - SSH or Ansible connection
+        - Ansible role
+        - Container start
+        - TLS certificate or domain name
+        - WordPress, phpMyAdmin or database
+        - Other / unknown
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Paste the real output, without passwords or keys.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      render: shell
+    validations:
+      required: true

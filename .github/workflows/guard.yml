@@ -1,0 +1,41 @@
+name: Repository guard
+
+# Runs on every pull request with no path filter, so it always reports a status.
+# This is the check that is safe to mark as required in the branch ruleset.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: No secrets or state files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Reject files that must stay local
+        shell: bash
+        run: |
+          set -euo pipefail
+          found=$(git ls-files | grep -E '(^|/)\.env$|\.tfstate|\.tfvars$|\.pem$|\.key$|\.pdf$|(^|/)inventory\.ini$' || true)
+          if [ -n "$found" ]; then
+            echo "::error::These files must not be tracked: ${found//$'\n'/, }"
+            exit 1
+          fi
+
+      - name: Reject keys written in the code
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git grep -nE '(AKIA|ASIA)[A-Z0-9]{16}|BEGIN [A-Z ]*PRIVATE KEY'; then
+            echo "::error::A credential is written in the code. Revoke it: deleting the line does not remove it from history."
+            exit 1
+          fi

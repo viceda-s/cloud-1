@@ -1,0 +1,45 @@
+name: Task
+description: Work needed to meet the subject
+title: "[area] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - infra - AWS and Terraform
+        - deploy - Ansible roles and containers
+        - defence - demonstrations and explanations
+        - docs
+        - ci / tooling
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What needs to be built or changed, and which subject requirement asks for it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: The conditions that make this task done. One checkbox per condition.
+      value: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation
+      description: The commands that prove it works. The pull request must carry their output.
+      render: shell
+    validations:
+      required: true

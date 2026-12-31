@@ -1,0 +1,21 @@
+# The subject is 42's property: keep it locally, not in the repository.
+*.pdf
+
+# Terraform state holds the real addresses and identifiers of the servers.
+.terraform/
+*.tfstate*
+*.tfvars
+
+# Written by Terraform, or specific to one group member.
+ansible/inventory.ini
+ansible/host_vars/
+
+# Credentials
+*.pem
+*.key
+.env
+.aws/
+
+.DS_Store
+.idea/
+.vscode/

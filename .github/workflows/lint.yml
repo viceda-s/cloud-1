@@ -1,0 +1,52 @@
+name: Lint
+
+# Path-filtered, so it does not always report a status. That is why it is
+# deliberately not a required check in the branch ruleset - see guard.yml.
+on:
+  pull_request:
+    branches: [main]
+    paths: ['ansible/**', 'terraform/**', '**/*.sh', '.shellcheckrc', '.github/workflows/lint.yml']
+  push:
+    branches: [main]
+    paths: ['ansible/**', 'terraform/**', '**/*.sh', '.shellcheckrc', '.github/workflows/lint.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    name: Shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: git ls-files -z '*.sh' | xargs -0 -r shellcheck
+
+  terraform:
+    name: Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - name: Format and validate
+        run: |
+          if [ ! -d terraform ]; then echo "Nothing to check yet."; exit 0; fi
+          terraform fmt -check -recursive
+          terraform -chdir=terraform init -backend=false -input=false
+          terraform -chdir=terraform validate
+
+  ansible:
+    name: Ansible and Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint the playbook
+        run: |
+          if [ ! -d ansible ]; then echo "Nothing to check yet."; exit 0; fi
+          pipx install ansible-lint
+          cd ansible && ansible-lint playbook.yml
+      - name: Validate docker-compose.yml
+        run: |
+          file=ansible/roles/wordpress/files/docker-compose.yml
+          if [ ! -f "$file" ]; then echo "Nothing to check yet."; exit 0; fi
+          DB_PASSWORD=ci WP_ADMIN_PASSWORD=ci docker compose -f "$file" --profile tools config --quiet

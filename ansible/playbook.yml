@@ -1,0 +1,12 @@
+- name: Deploy WordPress, phpMyAdmin and MariaDB
+  hosts: cloud1
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Wait for a new server to accept SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+  roles:
+    - firewall
+    - docker
+    - wordpress

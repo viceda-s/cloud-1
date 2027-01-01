@@ -1,0 +1,46 @@
+- name: Create the application directory
+  ansible.builtin.file:
+    path: /opt/cloud1
+    state: directory
+    mode: "0750"
+
+- name: Generate the passwords on the first deployment only
+  ansible.builtin.template:
+    src: env.j2
+    dest: /opt/cloud1/.env
+    mode: "0600"
+    force: false # the database keeps the password it was created with
+  no_log: true
+
+- name: Copy docker-compose.yml
+  ansible.builtin.copy:
+    src: docker-compose.yml
+    dest: /opt/cloud1/docker-compose.yml
+    mode: "0640"
+
+- name: Write the Caddyfile
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: /opt/cloud1/Caddyfile
+    mode: "0640"
+  notify: Restart caddy
+
+- name: Start the containers and wait until they are healthy
+  community.docker.docker_compose_v2:
+    project_src: /opt/cloud1
+    wait: true
+    wait_timeout: 300
+
+- name: Install WordPress and set its address
+  community.docker.docker_compose_v2_run:
+    project_src: /opt/cloud1
+    service: wpcli
+    cleanup: true
+    tty: false
+    env:
+      SITE_URL: "https://{{ wordpress_domain }}"
+      WP_TITLE: "{{ wordpress_title }}"
+      WP_ADMIN_USER: "{{ wordpress_admin_user }}"
+      WP_ADMIN_EMAIL: "{{ wordpress_admin_email }}"
+  register: wordpress_cli
+  changed_when: "'installed successfully' in wordpress_cli.stdout or 'Updated' in wordpress_cli.stdout"

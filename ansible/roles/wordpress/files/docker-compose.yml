@@ -1,0 +1,100 @@
+name: cloud1
+
+x-wordpress-db: &wordpress-db
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?}
+
+services:
+  # The only service with published ports. Docker bypasses ufw for published ports,
+  # so a "ports:" entry anywhere else would be reachable from the internet.
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks: [front]
+
+  wordpress:
+    image: wordpress:7.2.0-php8.4-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *wordpress-db
+    volumes:
+      - wp_files:/var/www/html
+    networks: [front, back]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/wp-login.php"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  phpmyadmin:
+    image: phpmyadmin:5.2.3-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: db
+    networks: [front, back]
+
+  db:
+    image: mariadb:11.8.10
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      # Nobody needs root: it gets a random password and cannot log in from phpMyAdmin.
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_ROOT_HOST: localhost
+    volumes:
+      - db_data:/var/lib/mysql
+    networks: [back]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  # Runs once per deployment, then exits. It skips the WordPress setup wizard.
+  wpcli:
+    image: wordpress:cli-2.12.0-php8.4
+    profiles: [tools]
+    user: "33:33" # www-data in the wordpress image; this image uses another id
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    environment:
+      <<: *wordpress-db
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:?}
+    volumes:
+      - wp_files:/var/www/html
+    networks: [front, back]
+    command:
+      - sh
+      - -ec
+      - |
+        wp core is-installed || wp core install --url="$$SITE_URL" --title="$$WP_TITLE" \
+          --admin_user="$$WP_ADMIN_USER" --admin_email="$$WP_ADMIN_EMAIL" \
+          --admin_password="$$WP_ADMIN_PASSWORD" --skip-email
+        wp option update home "$$SITE_URL"
+        wp option update siteurl "$$SITE_URL"
+
+networks:
+  front:
+  back:
+    internal: true
+
+volumes:
+  caddy_data:
+  wp_files:
+  db_data:

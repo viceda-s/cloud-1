@@ -24,11 +24,15 @@ check "site answers over HTTPS" "wp-content" "$(fetch "$domain" https)"
 check "pma.$domain is phpMyAdmin" "phpMyAdmin" "$(fetch "pma.$domain" https)"
 check "HTTP redirects to HTTPS" "https://$domain" "$(fetch "$domain" http -o /dev/null -w '%{redirect_url}')"
 
-open=""
-for port in 21 22 25 80 443 2375 3306 8000 8080 9000 33060; do
-	# time_connect stays at 0 when no connection was made. nc has no connect timeout on macOS.
-	connected=$(curl -s --connect-timeout 2 --max-time 3 -o /dev/null -w '%{time_connect}' "http://$ip:$port")
-	[ "$(echo "$connected" | tr -d '0.,')" ] && open="$open $port"
-done
-check "only 22, 80 and 443 are open" "[ 22 80 443]" "[$open]"
+# Plain TCP connections. Python is already there, because Ansible needs it.
+open=$(python3 -c '
+import socket, sys
+for port in (21, 22, 25, 80, 443, 2375, 3306, 8000, 8080, 9000, 33060):
+    try:
+        socket.create_connection((sys.argv[1], port), timeout=2).close()
+        print(port, end=" ")
+    except OSError:
+        pass
+' "$ip")
+check "only 22, 80 and 443 are open" "[22 80 443 ]" "[$open]"
 exit $failed
